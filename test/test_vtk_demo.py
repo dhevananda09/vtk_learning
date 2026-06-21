@@ -1,0 +1,125 @@
+import sys
+from pathlib import Path
+
+sys.path.append(
+    str(Path(__file__).resolve().parent.parent)
+)
+
+from PySide6.QtWidgets import QApplication
+from vtk_demo import MainWindow
+
+
+def get_window():
+
+    app = QApplication.instance()
+
+    if app is None:
+        app = QApplication(sys.argv)
+
+    return MainWindow()
+
+
+def test_vtk_widget_exists():
+
+    window = get_window()
+
+    assert window.vtk_widget is not None
+
+
+def test_renderer_has_actor():
+
+    window = get_window()
+
+    assert window.renderer.VisibleActorCount() == 1
+
+
+def test_camera_exists():
+
+    window = get_window()
+
+    camera = window.renderer.GetActiveCamera()
+
+    assert camera is not None
+
+
+def test_actor_move():
+
+    window = get_window()
+
+    window.actor.SetPosition(1, 0, 0)
+
+    assert window.actor.GetPosition() == (1.0, 0.0, 0.0)
+
+
+def test_actor_visibility():
+
+    window = get_window()
+
+    window.actor.VisibilityOff()
+
+    assert window.actor.GetVisibility() == 0
+
+
+def test_actor_color():
+
+    window = get_window()
+
+    window.actor.GetProperty().SetColor(1, 0, 0)
+
+    color = window.actor.GetProperty().GetColor()
+
+    assert color == (1.0, 0.0, 0.0)
+
+
+def test_actor_opacity():
+
+    window = get_window()
+
+    window.actor.GetProperty().SetOpacity(0.5)
+
+    assert window.actor.GetProperty().GetOpacity() == 0.5
+
+
+def test_camera_azimuth():
+
+    window = get_window()
+
+    camera = window.renderer.GetActiveCamera()
+
+    old_position = camera.GetPosition()
+
+    camera.Azimuth(45)
+
+    new_position = camera.GetPosition()
+
+    assert old_position != new_position
+
+
+def test_camera_elevation():
+
+    window = get_window()
+
+    camera = window.renderer.GetActiveCamera()
+
+    old_position = camera.GetPosition()
+
+    camera.Elevation(20)
+
+    new_position = camera.GetPosition()
+
+    assert old_position != new_position
+
+
+def test_camera_zoom():
+
+    window = get_window()
+
+    camera = window.renderer.GetActiveCamera()
+
+    old_angle = camera.GetViewAngle()
+
+    camera.Zoom(2)
+
+    new_angle = camera.GetViewAngle()
+
+    assert old_angle != new_angle
